@@ -1,0 +1,47 @@
+<!DOCTYPE html><html><head><meta charset='utf-8'><title>Escape Room+</title>
+<style>
+body{font-family:Arial;background:#20243a;color:#fff;margin:0;display:flex;justify-content:center}
+#game{max-width:800px;padding:20px}.card{background:#2d325a;padding:20px;border-radius:12px}
+button{padding:10px;margin:4px}input{padding:10px;width:60%}.hide{display:none}.life{color:#ff8080}
+</style></head><body><div id='game'><div class='card'>
+<h1>🏰 Vocabulary Escape Room+</h1>
+<div id='lives'></div><h3 id='title'></h3><div id='content'></div><div id='controls'></div><p id='msg'></p>
+</div></div>
+<script>
+let lives=3,step=0;
+const stages=[
+{t:'Room 1',type:'type',vn:'Tiến hóa, phát triển dần',a:'evolve'},
+{t:'Mini Challenge',type:'odd',q:['evolve','transform','modify','verify'],a:'verify'},
+{t:'Room 2',type:'type',vn:'Biến đổi hoàn toàn',a:'transform'},
+{t:'Mini Challenge',type:'category',cat:'Words of decline',opts:['erode','enhance','dwindle','deplete'],ans:['erode','dwindle','deplete']},
+{t:'Room 3',type:'type',vn:'Nâng cao chất lượng',a:'enhance'},
+{t:'Mini Challenge',type:'order',opts:['modify','upgrade','transform'],a:'modify,upgrade,transform'},
+{t:'Room 4',type:'type',vn:'Xói mòn, bào mòn dần',a:'erode'},
+{t:'Room 5',type:'type',vn:'Thấu hiểu, lĩnh hội',a:'comprehend'}
+];
+function drawLives(){livesDiv.innerHTML='<span class=life>'+'❤'.repeat(lives)+'</span>';}
+const title=document.getElementById('title'),content=document.getElementById('content'),controls=document.getElementById('controls'),msg=document.getElementById('msg'),livesDiv=document.getElementById('lives');
+function lose(){lives--;drawLives();if(lives<=0){alert('Game Over');location.reload();}}
+function next(){msg.textContent='';if(step>=stages.length){document.getElementById('game').innerHTML='<h1>🎉 Escaped!</h1>';return;}
+let s=stages[step];title.textContent=s.t;content.innerHTML='';controls.innerHTML='';
+if(s.type==='type'){
+content.innerHTML='<h2 style="color:#ffd166">'+s.vn+'</h2>';
+controls.innerHTML="<input id=x><button onclick='checkType()'>Unlock</button>";
+}else if(s.type==='odd'){
+content.innerHTML='<p>Click the ODD ONE OUT</p>';
+s.q.forEach(w=>controls.innerHTML+=`<button onclick="checkOdd('${w}')">${w}</button>`);
+}else if(s.type==='category'){
+content.innerHTML='<p>Click ONLY the '+s.cat+'</p>';
+s.opts.forEach(w=>controls.innerHTML+=`<button onclick="cat('${w}')">${w}</button>`);
+window.good=[];
+}else if(s.type==='order'){
+content.innerHTML='<p>Type from smallest change → biggest change (comma separated)</p>';
+controls.innerHTML="<input id=x placeholder='modify,upgrade,transform'><button onclick='checkOrder()'>Submit</button>";
+}
+drawLives();}
+function checkType(){let s=stages[step];if(x.value.trim().toLowerCase()==s.a){step++;next();}else{msg.textContent='Wrong';lose();}}
+function checkOdd(w){if(w===stages[step].a){step++;next();}else{lose();}}
+function cat(w){let ans=stages[step].ans;if(ans.includes(w)){good.push(w);event.target.disabled=true;if(good.length===ans.length){step++;next();}}else lose();}
+function checkOrder(){if(x.value.replace(/\s/g,'').toLowerCase()===stages[step].a){step++;next();}else lose();}
+next();
+</script></body></html>
